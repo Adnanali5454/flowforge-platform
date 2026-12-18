@@ -193,6 +193,16 @@ All routes live under `/api` and require a session cookie unless noted.
 * * * * * curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://flows.example.com/api/cron/scheduler
 ```
 
+## Known limits
+
+Being upfront saves you time:
+
+- **The Code step is not a sandbox.** It runs JavaScript inside the server process, so only give `editor` access to people you trust, or replace the executor with an isolated runtime.
+- **Not built yet:** generating a workflow from a plain-English description, a connector marketplace, and SSO / SAML.
+- **Connectors need your own credentials.** Each of the 25 connectors uses your OAuth app or API key, stored encrypted.
+
+Found a gap? [Open an issue](https://github.com/Adnanali5454/flowforge-platform/issues).
+
 ## 🗺 Roadmap
 
 - [x] Canvas editor, execution engine and 15 step types
