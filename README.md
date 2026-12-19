@@ -19,6 +19,54 @@
 
 ---
 
+## See it in action
+
+<p align="center">
+  <img src="docs/assets/hero.png" alt="FlowForge hero" width="100%">
+</p>
+
+### Demo video
+
+<p align="center">
+  <a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" alt="FlowForge demo: workflows, the visual canvas, executions, connectors and settings" width="88%"></a>
+  <br><sub>Screen recording (26 s). Click for the full-quality MP4. Walks through the workflow list, the canvas editor, execution history, the connector marketplace and settings.</sub>
+</p>
+
+### Animated walkthrough
+
+<p align="center">
+  <a href="docs/assets/walkthrough.mp4"><img src="docs/assets/walkthrough.gif" alt="FlowForge animated walkthrough" width="88%"></a>
+  <br><sub>Feature walkthrough. Click for the MP4.</sub>
+</p>
+
+### Screenshots
+
+<table>
+<tr><td width="50%"><a href="docs/assets/01-workflows.png"><img src="docs/assets/01-workflows.png" alt="Workflows"></a><br><b>Workflows</b><br><sub>Every automation with its status, steps and recent activity.</sub></td><td width="50%"><a href="docs/assets/02-canvas-editor.png"><img src="docs/assets/02-canvas-editor.png" alt="Visual canvas"></a><br><b>Visual canvas</b><br><sub>Triggers, filters, AI steps, branches and actions on a drag-and-drop canvas.</sub></td></tr>
+<tr><td width="50%"><a href="docs/assets/03-executions.png"><img src="docs/assets/03-executions.png" alt="Execution history"></a><br><b>Execution history</b><br><sub>Every run with status, step counts and duration, ready to replay.</sub></td><td width="50%"><a href="docs/assets/04-connectors.png"><img src="docs/assets/04-connectors.png" alt="Integration marketplace"></a><br><b>Integration marketplace</b><br><sub>400+ connectors plus a custom HTTP connector for anything else.</sub></td></tr>
+<tr><td width="50%"><a href="docs/assets/05-settings.png"><img src="docs/assets/05-settings.png" alt="Settings"></a><br><b>Settings</b><br><sub>Workspace, error handling and flood protection, and plan usage.</sub></td><td></td></tr>
+</table>
+
+### How it works
+
+A trigger starts a run; the engine walks the step graph (filters, AI, branches, loops, human approvals, connector actions), records every step and can retry or replay failures.
+
+```mermaid
+flowchart LR
+  T[Trigger<br/>webhook, schedule, app event, manual] --> X[WorkflowExecutor]
+  X --> F[Filter / Path / Loop]
+  X --> A[AI step<br/>Claude, GPT, Gemini]
+  X --> H[Human approval<br/>deadline + escalation]
+  X --> C[Connector action<br/>Slack, Gmail, Sheets, HTTP...]
+  F --> C
+  A --> F
+  H --> C
+  X --> D[(PostgreSQL<br/>executions + step logs)]
+  D --> R[Replay, retry, audit log]
+```
+
+<sub>All media above was captured from a local run against seeded dummy data (fake names, `example.com` addresses). Screens were captured with a local PostgreSQL swapped in for the Neon driver (a capture-only change that is not part of this commit). The workflows, runs and step logs were seeded; the AI providers and OAuth connectors are not connected.</sub>
+
 ## Why FlowForge
 
 Hosted automation tools are wonderful until you hit the task ceiling, need to keep customer data in your own database, or want an AI step that is more than a single prompt box. FlowForge is a self-hostable alternative that treats workflows as versioned software:
