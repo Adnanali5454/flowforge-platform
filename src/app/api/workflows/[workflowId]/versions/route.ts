@@ -10,10 +10,8 @@ import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 /**
  * GET /api/workflows/[workflowId]/versions — List all versions for a workflow
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { workflowId: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ workflowId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) {
@@ -61,10 +59,8 @@ export async function GET(
  * POST /api/workflows/[workflowId]/versions — Create a new version (snapshot)
  * Body: { changeLog?: string }
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { workflowId: string } }
-) {
+export async function POST(request: NextRequest, props: { params: Promise<{ workflowId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) {

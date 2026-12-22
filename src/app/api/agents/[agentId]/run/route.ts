@@ -4,7 +4,8 @@ import { db, schema } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 
-export async function POST(request: NextRequest, { params }: { params: { agentId: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ agentId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest, { params }: { params: { agentId
         'content-type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5-20250514',
+        model: 'claude-sonnet-4-6',
         max_tokens: 2048,
         system: agent.systemPrompt || `You are an autonomous AI agent. Your goal is to reason about and solve tasks step by step.`,
         messages: [
@@ -45,6 +46,18 @@ export async function POST(request: NextRequest, { params }: { params: { agentId
         ],
       }),
     });
+
+    if (!agentResponse.ok) {
+      console.error('Agent run failed:', agentResponse.status, await agentResponse.text());
+      await db
+        .update(schema.flowforgeAgentRuns)
+        .set({ status: 'failed', completedAt: new Date() })
+        .where(eq(schema.flowforgeAgentRuns.id, run.id));
+      return NextResponse.json(
+        { runId: run.id, status: 'failed', error: `AI provider error (${agentResponse.status})` },
+        { status: 502 }
+      );
+    }
 
     let output = 'Agent completed task.';
     const steps: Array<{ action: string; reasoning: string; timestamp: string }> = [];

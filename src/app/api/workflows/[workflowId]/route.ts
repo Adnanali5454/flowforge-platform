@@ -9,15 +9,16 @@ import { eq, and } from 'drizzle-orm';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     workflowId: string;
-  };
+  }>;
 }
 
 /**
  * GET /api/workflows/[workflowId] — Fetch a single workflow by ID
  */
-export async function GET(request: NextRequest, { params }: RouteParams) {
+export async function GET(request: NextRequest, props: RouteParams) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) {
@@ -58,7 +59,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 /**
  * PUT /api/workflows/[workflowId] — Update a workflow
  */
-export async function PUT(request: NextRequest, { params }: RouteParams) {
+export async function PUT(request: NextRequest, props: RouteParams) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) {
@@ -118,7 +120,8 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 /**
  * DELETE /api/workflows/[workflowId] — Delete a workflow
  */
-export async function DELETE(request: NextRequest, { params }: RouteParams) {
+export async function DELETE(request: NextRequest, props: RouteParams) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) {

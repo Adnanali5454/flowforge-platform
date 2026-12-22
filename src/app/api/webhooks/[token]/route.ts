@@ -12,9 +12,9 @@ import { incrementWorkspaceTaskCount } from '@/lib/billing';
 import type { WorkflowDefinition, TriggerConfig, StepConfig, WorkflowSettings, WorkflowVariable } from '@/types';
 
 interface RouteContext {
-  params: {
+  params: Promise<{
     token: string;
-  };
+  }>;
 }
 
 /**
@@ -129,7 +129,7 @@ export async function POST(
   context: RouteContext
 ): Promise<NextResponse> {
   try {
-    const { token } = context.params;
+    const { token } = (await context.params);
 
     // Validate token format
     if (!token || typeof token !== 'string') {

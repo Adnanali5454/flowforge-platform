@@ -3,7 +3,8 @@ import { db, schema } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 
-export async function DELETE(request: NextRequest, { params }: { params: { connectionId: string } }) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ connectionId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

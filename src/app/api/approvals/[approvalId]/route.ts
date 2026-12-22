@@ -3,10 +3,8 @@ import { db, schema } from '@/lib/db';
 import { and, eq } from 'drizzle-orm';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { approvalId: string } }
-) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ approvalId: string }> }) {
+  const params = await props.params;
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const session = await verifyToken(token);

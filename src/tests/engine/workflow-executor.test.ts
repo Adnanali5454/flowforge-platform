@@ -15,7 +15,7 @@ vi.mock('@/lib/engine/steps/http', () => ({
 
 vi.mock('@/lib/engine/steps/ai', () => ({
   executeAi: vi.fn(async () => ({
-    model: 'claude-sonnet-4-5-20250514',
+    model: 'claude-sonnet-4-6',
     output: 'mock AI output',
     tokensUsed: 50,
     durationMs: 100,

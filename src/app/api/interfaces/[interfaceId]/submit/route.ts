@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db, schema } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 
-export async function POST(request: NextRequest, { params }: { params: { interfaceId: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ interfaceId: string }> }) {
+  const params = await props.params;
   try {
     const body = await request.json();
 

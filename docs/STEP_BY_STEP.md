@@ -4,7 +4,7 @@ FlowForge is automations you draw on a canvas. It is free and open source. This 
 
 ## 1. Get ready
 
-1. Install [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org) 20 or newer.
+1. Install [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org) 22 or newer.
 2. Make a free database at [neon.tech](https://neon.tech). FlowForge talks to Neon directly, so a normal local database will not work without code changes.
 3. In Neon, copy the connection string. It starts with `postgresql://`.
 
@@ -42,7 +42,7 @@ npm run dev
 
 ## 5. Open it
 
-Go to http://localhost:3000 and create an account on the register page.
+Go to http://localhost:3000 and create an account on the register page. The first account owns the installation, and registration closes after it. Set `ALLOW_REGISTRATION=true` to let more people sign up.
 
 ## 6. Your first five minutes
 
@@ -67,7 +67,7 @@ The sidebar shows a task counter with a limit of 500. In this version it only co
 
 ## Good to know
 
-- The Code step runs inside the server, so only give editor access to people you trust.
+- The Code step is off. It runs inside the server, so only set `ENABLE_CODE_STEP=true` when you trust everyone with editor access.
 - Each connector needs your own account with that app.
 
 The install, the type check and the tests were run on a clean copy on 22 December 2026. The Neon steps were not, because they need your own account.

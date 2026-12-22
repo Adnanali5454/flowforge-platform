@@ -5,10 +5,10 @@
 <br />
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1.svg)](LICENSE)
-![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Drizzle-336791?logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-85%20passing-22c55e)
+![Tests](https://img.shields.io/badge/tests-105%20passing-22c55e)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-ec4899.svg)](CONTRIBUTING.md)
 
 **Build automations on a visual canvas, run them on a durable engine, and keep every byte on your own infrastructure.**
@@ -98,7 +98,7 @@ Hosted automation tools are wonderful until you hit the task ceiling, need to ke
 
 New to this? Follow the [step-by-step guide](docs/STEP_BY_STEP.md). It starts from an empty computer.
 
-**Prerequisites:** Node.js 18 or newer and a PostgreSQL database. The data layer uses the Neon serverless driver, so a free [Neon](https://neon.tech) database is the fastest path.
+**Prerequisites:** Node.js 22 or newer and a PostgreSQL database. The data layer uses the Neon serverless driver, so a free [Neon](https://neon.tech) database is the fastest path.
 
 ```bash
 git clone https://github.com/Adnanali5454/flowforge-platform.git
@@ -110,13 +110,13 @@ npx drizzle-kit push               # create the tables
 npm run dev                        # http://localhost:3000
 ```
 
-Create an account on the register page; the first user owns the first workspace.
+Create an account on the register page; the first user owns the first workspace. After that, registration is closed unless you set `ALLOW_REGISTRATION=true`.
 
 ### Checks
 
 ```bash
-npm test          # 85 engine and connector tests (Vitest)
-npx tsc --noEmit  # type check
+npm test          # 105 engine, connector and access tests (Vitest)
+npm run type-check # type check
 npm run build     # production build
 ```
 
@@ -131,6 +131,8 @@ npm run build     # production build
 | `CRON_SECRET` | ✅ in production | Bearer token the scheduler must present to `/api/cron/scheduler` |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GOOGLE_AI_API_KEY` | optional | Enables the matching AI provider |
 | `SLACK_*`, `GOOGLE_*`, `DROPBOX_*`, `MICROSOFT_*`, `SALESFORCE_*`, `ZOOM_*` | optional | OAuth apps for the matching connectors |
+| `ALLOW_REGISTRATION` | optional | `true` lets anyone who can reach the app create an account. Closed after the first account by default |
+| `ENABLE_CODE_STEP` | optional | `true` turns the Code step on. Off by default, see [Known limits](#known-limits) |
 | `BLOB_READ_WRITE_TOKEN` | optional | File storage on Vercel Blob |
 
 ## 🏗 Architecture
@@ -247,7 +249,7 @@ All routes live under `/api` and require a session cookie unless noted.
 
 Being upfront saves you time:
 
-- **The Code step is not a sandbox.** It runs JavaScript inside the server process, so only give `editor` access to people you trust, or replace the executor with an isolated runtime.
+- **The Code step is off by default because it is not a sandbox.** With `ENABLE_CODE_STEP=true` it runs JavaScript inside the server process, where it can read your secrets, so only give `editor` access to people you trust, or replace the executor with an isolated runtime.
 - **Not built yet:** generating a workflow from a plain-English description, a connector marketplace, and SSO / SAML.
 - **Connectors need your own credentials.** Each of the 25 connectors uses your OAuth app or API key, stored encrypted.
 
