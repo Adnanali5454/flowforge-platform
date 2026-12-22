@@ -3,13 +3,21 @@ import { db, schema } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 
-export async function GET(_req: NextRequest, { params }: { params: { tableId: string; rowId: string } }) {
+export async function GET(
+  _req: NextRequest,
+  props: { params: Promise<{ tableId: string; rowId: string }> }
+) {
+  const params = await props.params;
   const [row] = await db.select().from(schema.flowforgeTableRows).where(eq(schema.flowforgeTableRows.id, params.rowId));
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   return NextResponse.json({ row });
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { tableId: string; rowId: string } }) {
+export async function PATCH(
+  request: NextRequest,
+  props: { params: Promise<{ tableId: string; rowId: string }> }
+) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -29,7 +37,11 @@ export async function PATCH(request: NextRequest, { params }: { params: { tableI
   }
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { tableId: string; rowId: string } }) {
+export async function DELETE(
+  _req: NextRequest,
+  props: { params: Promise<{ tableId: string; rowId: string }> }
+) {
+  const params = await props.params;
   try {
     await db.delete(schema.flowforgeTableRows).where(eq(schema.flowforgeTableRows.id, params.rowId));
     return NextResponse.json({ success: true });

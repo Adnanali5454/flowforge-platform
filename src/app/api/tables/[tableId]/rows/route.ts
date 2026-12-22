@@ -3,7 +3,8 @@ import { db, schema } from '@/lib/db';
 import { and, eq, desc } from 'drizzle-orm';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 
-export async function GET(request: NextRequest, { params }: { params: { tableId: string } }) {
+export async function GET(request: NextRequest, props: { params: Promise<{ tableId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -27,7 +28,8 @@ export async function GET(request: NextRequest, { params }: { params: { tableId:
   }
 }
 
-export async function POST(request: NextRequest, { params }: { params: { tableId: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ tableId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

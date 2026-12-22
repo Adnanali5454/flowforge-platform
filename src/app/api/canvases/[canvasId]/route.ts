@@ -3,7 +3,8 @@ import { db, schema } from '@/lib/db';
 import { and, eq } from 'drizzle-orm';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 
-export async function GET(request: NextRequest, { params }: { params: { canvasId: string } }) {
+export async function GET(request: NextRequest, props: { params: Promise<{ canvasId: string }> }) {
+  const params = await props.params;
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const session = await verifyToken(token);
@@ -15,7 +16,8 @@ export async function GET(request: NextRequest, { params }: { params: { canvasId
   return NextResponse.json({ canvas });
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { canvasId: string } }) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ canvasId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -41,7 +43,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { canvas
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { canvasId: string } }) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ canvasId: string }> }) {
+  const params = await props.params;
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const session = await verifyToken(token);

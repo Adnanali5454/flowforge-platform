@@ -8,7 +8,8 @@ interface ChatMessage {
   content: string;
 }
 
-export async function POST(request: NextRequest, { params }: { params: { chatbotId: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ chatbotId: string }> }) {
+  const params = await props.params;
   try {
     const body = await request.json();
     const { messages, sessionId } = body as { messages: ChatMessage[]; sessionId: string };
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest, { params }: { params: { chatbot
       const authToken = request.cookies.get('ff_session')?.value;
       if (!authToken) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       const sess = await verifyToken(authToken);
-      if (!sess) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      if (!sess || sess.workspaceId !== chatbot.workspaceId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const isOpenAI = chatbot.model.startsWith('gpt');

@@ -91,6 +91,17 @@ async function handleRegister(
     );
   }
 
+  // Only the first person can sign up, unless the owner opens registration
+  if (process.env.ALLOW_REGISTRATION !== 'true') {
+    const anyUser = await db.select({ id: schema.users.id }).from(schema.users).limit(1);
+    if (anyUser.length > 0) {
+      return NextResponse.json(
+        { error: 'Registration is closed. Ask the owner of this installation for access.' },
+        { status: 403 }
+      );
+    }
+  }
+
   // Check if user exists
   const existing = await db
     .select({ id: schema.users.id })

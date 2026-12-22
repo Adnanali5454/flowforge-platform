@@ -7,11 +7,13 @@ import { eq, and } from 'drizzle-orm';
 // ─── Encryption config ───────────────────────────────────────────────────────
 
 const ALGORITHM = 'aes-256-gcm';
-const KEY = (() => {
+
+// Read when it is needed, so the app builds without the key
+function encryptionKey(): Buffer {
   const k = process.env.ENCRYPTION_KEY;
   if (!k) throw new Error('ENCRYPTION_KEY environment variable is required');
   return Buffer.from(k, 'utf8').slice(0, 32);
-})();
+}
 
 // ─── encryptCredentials ──────────────────────────────────────────────────────
 // Encrypts a credentials object to a base64 string using AES-256-GCM.
@@ -19,7 +21,7 @@ const KEY = (() => {
 
 export function encryptCredentials(credentials: Record<string, string>): string {
   const iv = randomBytes(16);
-  const cipher = createCipheriv(ALGORITHM, KEY, iv);
+  const cipher = createCipheriv(ALGORITHM, encryptionKey(), iv);
 
   const plaintext = JSON.stringify(credentials);
   const encrypted = Buffer.concat([
@@ -43,7 +45,7 @@ export function decryptCredentials(encrypted: string): Record<string, string> {
   const authTag = combined.subarray(16, 32);
   const ciphertext = combined.subarray(32);
 
-  const decipher = createDecipheriv(ALGORITHM, KEY, iv);
+  const decipher = createDecipheriv(ALGORITHM, encryptionKey(), iv);
   decipher.setAuthTag(authTag);
 
   const decrypted = Buffer.concat([

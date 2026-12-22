@@ -1,5 +1,6 @@
 // ─── Code Step Executor ─────────────────────────────────────────────────────
-// Executes user-provided JavaScript code in a sandboxed environment.
+// Executes user-provided JavaScript inside the server process. This is not a sandbox:
+// the code can read environment variables, so it only runs when ENABLE_CODE_STEP=true.
 // Input data is available as `inputData`. Must return an object.
 
 import type { CodeConfig } from '@/types';
@@ -13,7 +14,6 @@ export interface CodeResult {
 
 /**
  * Execute a JavaScript code step.
- * Uses Function constructor for isolation (not eval).
  * Python execution would require a serverless backend (Phase 2).
  */
 export async function executeCode(
@@ -30,6 +30,10 @@ export async function executeCode(
       durationMs: Date.now() - startTime,
       language: config.language,
     };
+  }
+
+  if (process.env.ENABLE_CODE_STEP !== 'true') {
+    throw new Error('The Code step is turned off. Set ENABLE_CODE_STEP=true to run code from trusted editors.');
   }
 
   try {

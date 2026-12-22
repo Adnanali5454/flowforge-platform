@@ -2,7 +2,8 @@ import { db, schema } from '@/lib/db';
 import { eq, asc } from 'drizzle-orm';
 import PublicForm from './public-form';
 
-export default async function PublicFormPage({ params }: { params: { interfaceId: string } }) {
+export default async function PublicFormPage(props: { params: Promise<{ interfaceId: string }> }) {
+  const params = await props.params;
   const [iface] = await db
     .select()
     .from(schema.flowforgeInterfaces)

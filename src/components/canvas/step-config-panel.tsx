@@ -590,8 +590,8 @@ function AiConfigForm({
           value={config.model}
           onChange={(v) => onChange({ ...config, model: v as AiConfig['model'] })}
           options={[
-            { label: 'Claude Sonnet', value: 'claude-sonnet-4-5-20250514' },
-            { label: 'Claude Opus', value: 'claude-opus-4-5-20250414' },
+            { label: 'Claude Sonnet', value: 'claude-sonnet-4-6' },
+            { label: 'Claude Opus', value: 'claude-opus-4-6' },
             { label: 'GPT-4o', value: 'gpt-4o' },
             { label: 'Gemini Pro', value: 'gemini-pro' },
           ]}

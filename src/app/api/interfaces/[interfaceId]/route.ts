@@ -3,7 +3,8 @@ import { db, schema } from '@/lib/db';
 import { and, eq, asc } from 'drizzle-orm';
 import { verifyToken, AUTH_COOKIE_NAME } from '@/lib/auth';
 
-export async function GET(request: NextRequest, { params }: { params: { interfaceId: string } }) {
+export async function GET(request: NextRequest, props: { params: Promise<{ interfaceId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -27,7 +28,8 @@ export async function GET(request: NextRequest, { params }: { params: { interfac
   }
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { interfaceId: string } }) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ interfaceId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -76,7 +78,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { interf
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { interfaceId: string } }) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ interfaceId: string }> }) {
+  const params = await props.params;
   try {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

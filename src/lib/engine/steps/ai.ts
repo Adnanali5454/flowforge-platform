@@ -1,6 +1,6 @@
 // ─── AI Step Executor ────────────────────────────────────────────────────────
 // Executes AI prompts via HTTP to external APIs (Anthropic, OpenAI, Google).
-// Supports: claude-sonnet-4-5-20250514, gpt-4o, gemini-pro
+// Supports: claude-sonnet-4-6, claude-opus-4-6, gpt-4o, gemini-pro
 // Returns: { model, output, tokensUsed, durationMs }
 
 import type { AiConfig } from '@/types';
@@ -98,6 +98,12 @@ interface GoogleResponse {
   };
 }
 
+/** Ids that were offered in the editor but never existed at Anthropic. */
+const LEGACY_MODEL_IDS: Record<string, AiConfig['model']> = {
+  'claude-sonnet-4-5-20250514': 'claude-sonnet-4-6',
+  'claude-opus-4-5-20250414': 'claude-opus-4-6',
+};
+
 /**
  * Execute an AI step with support for multiple AI providers.
  */
@@ -111,14 +117,15 @@ export async function executeAi(
   const resolvedPrompt = resolveTemplate(config.prompt, inputData);
   const resolvedSystemPrompt = resolveTemplate(config.systemPrompt, inputData);
 
+  // Workflows saved before these ids were corrected still hold them
+  const model = LEGACY_MODEL_IDS[config.model] ?? config.model;
+
   try {
-    switch (config.model) {
+    switch (model) {
       case 'claude-sonnet-4-6':
       case 'claude-opus-4-6':
-      case 'claude-sonnet-4-5-20250514':
-      case 'claude-opus-4-5-20250414':
         return await executeAnthropicAi(
-          config.model,
+          model,
           resolvedPrompt,
           resolvedSystemPrompt,
           config.temperature,
@@ -129,7 +136,7 @@ export async function executeAi(
 
       case 'gpt-4o':
         return await executeOpenAiAi(
-          config.model,
+          model,
           resolvedPrompt,
           resolvedSystemPrompt,
           config.temperature,
@@ -140,7 +147,7 @@ export async function executeAi(
 
       case 'gemini-pro':
         return await executeGoogleAi(
-          config.model,
+          model,
           resolvedPrompt,
           resolvedSystemPrompt,
           config.temperature,

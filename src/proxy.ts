@@ -10,13 +10,24 @@ const PUBLIC_PATHS = [
   '/api/oauth',   // oauth callbacks
   '/_next',
   '/favicon',
+  '/api/cron/',   // scheduler (checks CRON_SECRET itself)
+];
+
+// Endpoints used by visitors of a published form or chatbot. The handlers check
+// that it is published; everything else under these paths needs a session.
+const PUBLIC_API_PATTERNS = [
+  /^\/api\/interfaces\/[^/]+\/submit$/,
+  /^\/api\/chatbots\/[^/]+\/chat$/,
 ];
 
 function isPublic(pathname: string): boolean {
-  return PUBLIC_PATHS.some((p) => pathname.startsWith(p));
+  return (
+    PUBLIC_PATHS.some((p) => pathname.startsWith(p)) ||
+    PUBLIC_API_PATTERNS.some((p) => p.test(pathname))
+  );
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Always allow public paths
