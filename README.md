@@ -96,6 +96,8 @@ Hosted automation tools are wonderful until you hit the task ceiling, need to ke
 
 ## 🚀 Quick start
 
+New to this? Follow the [step-by-step guide](docs/STEP_BY_STEP.md). It starts from an empty computer.
+
 **Prerequisites:** Node.js 18 or newer and a PostgreSQL database. The data layer uses the Neon serverless driver, so a free [Neon](https://neon.tech) database is the fastest path.
 
 ```bash
